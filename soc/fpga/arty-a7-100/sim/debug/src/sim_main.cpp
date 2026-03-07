@@ -8,28 +8,29 @@
 
 // helper macros
 #define SEQINSTR(seq, instr)                                                   \
-  seq.push(std::shared_ptr<transaction>{new instr_transaction{instr}})
+  seq.push(std::make_shared<transaction>(instr_transaction{instr}))
 
 #define SEQIDCODE(seq, dat)                                                    \
-  seq.push(std::shared_ptr<transaction>{new idcode_transaction{dat}})
+  seq.push(std::make_shared<transaction>(idcode_transaction{dat}))
 
 #define SEQDTMCS(seq, dat)                                                     \
-  seq.push(std::shared_ptr<transaction>{new dtmcs_transaction{dat}})
+  seq.push(std::make_shared<transaction>(dtmcs_transaction{dat}))
 
 #define SEQDMI(seq, dat)                                                       \
-  seq.push(std::shared_ptr<transaction>{new dmi_transaction{dat}})
+  seq.push(std::make_shared<transaction>(dmi_transaction{dat}))
 
 int main(int argc, char **argv) {
-  const std::unique_ptr<VerilatedContext> contextp{new VerilatedContext};
+  const auto contextp{std::make_unique<VerilatedContext>()};
+
   contextp->traceEverOn(true);
   contextp->commandArgs(argc, argv);
 
-  const std::shared_ptr<Vibex_soc> top{new Vibex_soc{contextp.get(), "TOP"}};
-  const std::unique_ptr<driver> drv{new driver{top}};
+  const auto top{std::make_shared<Vibex_soc>(contextp.get())};
+  const auto drv{std::make_unique<driver>(top)};
 
   std::queue<std::shared_ptr<transaction>> seq;
-  dmi_t dmi {0};
-  dmcontrol_t dmcontrol {0};
+  dmi_t dmi{0};
+  dmcontrol_t dmcontrol{0};
   command_t command;
 
   //--------------------------------------------------------------------------------
@@ -52,19 +53,19 @@ int main(int argc, char **argv) {
   SEQDMI(seq, dmi.reg);
 
   command.bits.cmdtype = 0; // access register command
-  command.bits.control = (1<<17) | DCSR; 
+  command.bits.control = (1 << 17) | DCSR;
   dmi.bits.address = COMMAND;
   dmi.bits.data = command.reg;
   dmi.bits.op = DTM_WRITE;
   SEQDMI(seq, dmi.reg);
-  
+
   dmi.bits.address = DATA0;
   dmi.bits.op = DTM_READ;
   SEQDMI(seq, dmi.reg);
   SEQDMI(seq, 0);
   //--------------------------------------------------------------------------------
 
-  const std::unique_ptr<VerilatedFstC> tfp{new VerilatedFstC};
+  const auto tfp{std::make_unique<VerilatedFstC>()};
   top->trace(tfp.get(), 99);
   tfp->open("dump.fst");
 
@@ -79,9 +80,9 @@ int main(int argc, char **argv) {
   while (contextp->time() < 10000) {
     contextp->timeInc(1);
 
-    top->clk100mhz = ~top->clk100mhz;
+    top->clk100mhz ^= 1;
     if (contextp->time() % 10 == 0)
-      top->tck = ~top->tck; // tck=10 MHz, must be slower than clk100mhz
+      top->tck ^= 1; // tck=10 MHz, must be slower than clk100mhz
 
     if (!top->clk100mhz) {
       if (contextp->time() > 10 && contextp->time() < 43) {
