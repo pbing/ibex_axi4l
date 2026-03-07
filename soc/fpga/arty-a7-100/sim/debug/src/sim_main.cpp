@@ -8,16 +8,16 @@
 
 // helper macros
 #define SEQINSTR(seq, instr)                                                   \
-  seq.push(std::make_shared<transaction>(instr_transaction{instr}))
+  seq.emplace(std::make_shared<transaction>(instr_transaction{instr}))
 
 #define SEQIDCODE(seq, dat)                                                    \
-  seq.push(std::make_shared<transaction>(idcode_transaction{dat}))
+  seq.emplace(std::make_shared<transaction>(idcode_transaction{dat}))
 
 #define SEQDTMCS(seq, dat)                                                     \
-  seq.push(std::make_shared<transaction>(dtmcs_transaction{dat}))
+  seq.emplace(std::make_shared<transaction>(dtmcs_transaction{dat}))
 
 #define SEQDMI(seq, dat)                                                       \
-  seq.push(std::make_shared<transaction>(dmi_transaction{dat}))
+  seq.emplace(std::make_shared<transaction>(dmi_transaction{dat}))
 
 int main(int argc, char **argv) {
   const auto contextp{std::make_unique<VerilatedContext>()};
