@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
   std::queue<std::shared_ptr<transaction>> seq;
   dmi_t dmi{0};
   dmcontrol_t dmcontrol{0};
-  command_t command;
+  command_t command{0};
 
   //--------------------------------------------------------------------------------
   SEQINSTR(seq, IDCODE);
