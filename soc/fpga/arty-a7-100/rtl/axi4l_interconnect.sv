@@ -15,7 +15,6 @@ module  axi4l_interconnect
    localparam pw = $bits(prot_t);
    localparam rw = $bits(resp_t);
 
-   // Verilator lint_off WIDTHCONCAT
    localparam [nums-1:0][aw-1:0] slave_addr = {base_addr[6],
                                                base_addr[5],
                                                base_addr[4],
@@ -23,7 +22,6 @@ module  axi4l_interconnect
                                                base_addr[2],
                                                base_addr[1],
                                                base_addr[0]};
-   // Verilator lint_on WIDTHCONCAT
 
    localparam [nums-1:0][aw-1:0] slave_mask = {~(size[6] - 1),
                                                ~(size[5] - 1),

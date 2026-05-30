@@ -53,7 +53,7 @@ module axi4l_gpio
    // --------------------------------------------------------------------------
    // Interrupt
    // --------------------------------------------------------------------------
-   assign gpio_irq = |gpio_sync;
+   assign gpio_irq = |gpio_sync; // FIXME
 
    // --------------------------------------------------------------------------
    // Write channels
@@ -89,11 +89,10 @@ module axi4l_gpio
        pre_waddr <= axi.awaddr;
 
    always_ff @(posedge axi.aclk)
-     if (axi.wready)
-       begin
-          pre_wdata <= axi.wdata;
-          pre_wstrb <= axi.wstrb;
-       end
+     if (axi.wready) begin
+        pre_wdata <= axi.wdata;
+        pre_wstrb <= axi.wstrb;
+     end
 
    always_comb
      if (!axi.awready)
@@ -102,19 +101,22 @@ module axi4l_gpio
        waddr = axi.awaddr;
 
    always_comb
-     if (!axi.wready)
-       begin
-          wstrb = pre_wstrb;
-          wdata = pre_wdata;
-       end else begin
-          wstrb = axi.wstrb;
-          wdata = axi.wdata;
-       end
+     if (!axi.wready) begin
+        wstrb = pre_wstrb;
+        wdata = pre_wdata;
+     end
+     else begin
+        wstrb = axi.wstrb;
+        wdata = axi.wdata;
+     end
 
-   always_ff @(posedge axi.aclk )
-     if (!write_response_stall && valid_write_address && valid_write_data)
-       begin
-          // Verilator lint_off CASEINCOMPLETE
+   always_ff @(posedge axi.aclk)
+     if (!axi.aresetn) begin
+        gpio_o  <= 32'h00000000;
+        gpio_en <= 32'h00000000;
+     end
+     else
+       if (!write_response_stall && valid_write_address && valid_write_data) begin
           unique0 case (waddr[11:2])
             GPIO_DATA: begin
                if (wstrb[0]) gpio_o[7:0]   <= wdata[7:0];
@@ -132,7 +134,7 @@ module axi4l_gpio
           // Verilator lint_on CASEINCOMPLETE
        end
 
-   always_ff @(posedge axi.aclk )
+   always_ff @(posedge axi.aclk)
      if (!axi.aresetn)
        axi.bvalid <= 1'b0;
      else
@@ -142,9 +144,8 @@ module axi4l_gpio
          axi.bvalid <= 1'b0;
 
    always_ff @(posedge axi.aclk)
-     if (!write_response_stall && valid_write_address) begin
-        axi.bresp <= check(waddr);
-     end
+     if (!write_response_stall && valid_write_address)
+       axi.bresp <= check(waddr);
 
    // --------------------------------------------------------------------------
    // Read channels
@@ -175,10 +176,8 @@ module axi4l_gpio
      else
        raddr = axi.araddr;
 
-
    always_ff @(posedge axi.aclk)
      if (!read_response_stall && valid_read_address) begin
-        // Verilator lint_off CASEINCOMPLETE
         unique0 case (raddr[11:2])
           GPIO_DATA: axi.rdata <= gpio_sync;
           GPIO_DIR:  axi.rdata <= gpio_en;

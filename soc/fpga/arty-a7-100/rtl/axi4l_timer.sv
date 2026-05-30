@@ -75,11 +75,10 @@ module axi4l_timer
        pre_waddr <= axi.awaddr;
 
    always_ff @(posedge axi.aclk)
-     if (axi.wready)
-       begin
-          pre_wdata <= axi.wdata;
-          pre_wstrb <= axi.wstrb;
-       end
+     if (axi.wready) begin
+        pre_wdata <= axi.wdata;
+        pre_wstrb <= axi.wstrb;
+     end
 
    always_comb
      if (!axi.awready)
@@ -88,38 +87,35 @@ module axi4l_timer
        waddr = axi.awaddr;
 
    always_comb
-     if (!axi.wready)
-       begin
-          wstrb = pre_wstrb;
-          wdata = pre_wdata;
-       end else begin
-          wstrb = axi.wstrb;
-          wdata = axi.wdata;
-       end
+     if (!axi.wready) begin
+        wstrb = pre_wstrb;
+        wdata = pre_wdata;
+     end
+     else begin
+        wstrb = axi.wstrb;
+        wdata = axi.wdata;
+     end
 
    always_ff @(posedge axi.aclk or negedge axi.aresetn)
      if (!axi.aresetn)
        mtimecmp <= 64'hffffffffffffffff;
      else
-       if (!write_response_stall && valid_write_address && valid_write_data)
-         begin
-            // Verilator lint_off CASEINCOMPLETE
-            unique0 case (waddr[11:2])
-              MTIMECMP: begin
-                 if (wstrb[0]) mtimecmp[7:0]   <= wdata[7:0];
-                 if (wstrb[1]) mtimecmp[15:8]  <= wdata[15:8];
-                 if (wstrb[2]) mtimecmp[23:16] <= wdata[23:16];
-                 if (wstrb[3]) mtimecmp[31:24] <= wdata[31:24];
-              end
-              MTIMECMPH: begin
-                 if (wstrb[0]) mtimecmp[39:32] <= wdata[7:0];
-                 if (wstrb[1]) mtimecmp[47:40] <= wdata[15:8];
-                 if (wstrb[2]) mtimecmp[55:48] <= wdata[23:16];
-                 if (wstrb[3]) mtimecmp[63:56] <= wdata[31:24];
-              end
-            endcase
-            // Verilator lint_on CASEINCOMPLETE
-         end
+       if (!write_response_stall && valid_write_address && valid_write_data) begin
+          unique0 case (waddr[11:2])
+            MTIMECMP: begin
+               if (wstrb[0]) mtimecmp[7:0]   <= wdata[7:0];
+               if (wstrb[1]) mtimecmp[15:8]  <= wdata[15:8];
+               if (wstrb[2]) mtimecmp[23:16] <= wdata[23:16];
+               if (wstrb[3]) mtimecmp[31:24] <= wdata[31:24];
+            end
+            MTIMECMPH: begin
+               if (wstrb[0]) mtimecmp[39:32] <= wdata[7:0];
+               if (wstrb[1]) mtimecmp[47:40] <= wdata[15:8];
+               if (wstrb[2]) mtimecmp[55:48] <= wdata[23:16];
+               if (wstrb[3]) mtimecmp[63:56] <= wdata[31:24];
+            end
+          endcase
+       end
 
    always_ff @(posedge axi.aclk)
      if (!axi.aresetn)
@@ -131,9 +127,8 @@ module axi4l_timer
          axi.bvalid <= 1'b0;
 
    always_ff @(posedge axi.aclk)
-     if (!write_response_stall && valid_write_address) begin
-        axi.bresp <= check(waddr);
-     end
+     if (!write_response_stall && valid_write_address)
+       axi.bresp <= check(waddr);
 
    // --------------------------------------------------------------------------
    // Read channels
@@ -166,14 +161,12 @@ module axi4l_timer
 
    always_ff @(posedge axi.aclk)
      if (!read_response_stall && valid_read_address) begin
-        // Verilator lint_off CASEINCOMPLETE
         unique0 case (raddr[11:2])
           MTIME:     axi.rdata <= mtime[31:0];
           MTIMEH:    axi.rdata <= mtime[63:32];
           MTIMECMP:  axi.rdata <= mtimecmp[31:0];
           MTIMECMPH: axi.rdata <= mtimecmp[63:32];
         endcase
-        // Verilator lint_on CASEINCOMPLETE
         axi.rresp <= check(raddr);
      end
 
