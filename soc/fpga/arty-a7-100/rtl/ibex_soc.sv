@@ -98,7 +98,7 @@ module ibex_soc
       .data_axi                 (axim[1]),
 
       .test_en                  (1'b0),
-      .ram_cfg                  (prim_ram_1p_pkg::RAM_1P_CFG_DEFAULT),
+      .ram_cfg                  ('{default: prim_ram_1p_pkg::RAM_1P_CFG_REQ_DEFAULT}),
 
       .hart_id                  (32'h00000000),
       .boot_addr                (32'h00000000),
@@ -119,6 +119,7 @@ module ibex_soc
       .double_fault_seen        (),
 
       .fetch_enable             (ibex_pkg::IbexMuBiOn),
+      .mcounteren_writable      (ibex_pkg::IbexMuBiOn),
       .alert_minor              (),
       .alert_major_internal     (),
       .alert_major_bus          (),

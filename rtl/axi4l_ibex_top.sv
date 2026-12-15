@@ -2,14 +2,17 @@
 
 module axi4l_ibex_top
   import ibex_pkg::*;
-   #(parameter bit                          PMPEnable                    = 1'b0,
+   #(parameter ibex_pkg::base_isa_e         BaseIsa                      = ibex_pkg::BaseIsaRV32I,
+     parameter bit                          PMPEnable                    = 1'b0,
      parameter int unsigned                 PMPGranularity               = 0,
      parameter int unsigned                 PMPNumRegions                = 4,
      parameter int unsigned                 MHPMCounterNum               = 0,
      parameter int unsigned                 MHPMCounterWidth             = 40,
-     parameter ibex_pkg::pmp_cfg_t          PMPRstCfg[16]                = ibex_pkg::PmpCfgRst,
-     parameter logic [33:0]                 PMPRstAddr[16]               = ibex_pkg::PmpAddrRst,
+     parameter ibex_pkg::pmp_cfg_t          PMPRstCfg[PMP_MAX_REGIONS]   = ibex_pkg::PmpCfgRst,
+     parameter logic [PMP_ADDR_MSB:0]       PMPRstAddr[PMP_MAX_REGIONS]  = ibex_pkg::PmpAddrRst,
      parameter ibex_pkg::pmp_mseccfg_t      PMPRstMsecCfg                = ibex_pkg::PmpMseccfgRst,
+     parameter int unsigned                 CheriotRevBitmapAddrWidth    = 32'd11,
+     parameter int unsigned                 CheriotRevBitmapBaseAddr     = 32'h0,
      parameter bit                          RV32E                        = 1'b0,
      parameter rv32m_e                      RV32M                        = RV32MFast,
      parameter rv32b_e                      RV32B                        = RV32BNone,
@@ -28,6 +31,7 @@ module axi4l_ibex_top
      parameter int unsigned                 MemDataWidth                 = MemECC ? 32 + 7 : 32,
      parameter bit                          ICacheScramble               = 1'b0,
      parameter int unsigned                 ICacheScrNumPrinceRoundsHalf = 2,
+     parameter bit                          ICacheTweakInfection         = SecureIbex,
      parameter lfsr_seed_t                  RndCnstLfsrSeed              = RndCnstLfsrSeedDefault,
      parameter lfsr_perm_t                  RndCnstLfsrPerm              = RndCnstLfsrPermDefault,
      parameter int unsigned                 DmBaseAddr                   = 32'h1A110000,
@@ -36,14 +40,23 @@ module axi4l_ibex_top
      parameter int unsigned                 DmExceptionAddr              = 32'h1A110808,
      /* Default seed and nonce for scrambling */
      parameter logic [SCRAMBLE_KEY_W-1:0]   RndCnstIbexKey               = RndCnstIbexKeyDefault,
-     parameter logic [SCRAMBLE_NONCE_W-1:0] RndCnstIbexNonce             = RndCnstIbexNonceDefault)
+     parameter logic [SCRAMBLE_NONCE_W-1:0] RndCnstIbexNonce             = RndCnstIbexNonceDefault,
+     /* mvendorid: encoding of manufacturer/provider
+      * 0 indicates this field is not implemented. Ibex implementers may wish to set their
+      * own JEDEC ID here. */
+     parameter logic [31:0]                 CsrMvendorId                 = 32'b0,
+     /* mimpid: encoding of processor implementation version
+      * 0 indicates this field is not implemented. Ibex implementers may wish to indicate an
+      * RTL/netlist version here using their own unique encoding (e.g. 32 bits of the git hash of the
+      * implemented commit). */
+     parameter logic [31:0]                 CsrMimpId                    = 32'b0)
    (input  logic                         clk,          // Clock signal
     input  logic                         rst_n,        // Active-low asynchronous reset
     axi4l_if.master                      instr_axi,    // AXI4-Lite interface for instruction memory
     axi4l_if.master                      data_axi,     // AXI4-Lite interface for data memory
 
     input  logic                         test_en,      // Test input, enables clock
-    input  prim_ram_1p_pkg::ram_1p_cfg_t ram_cfg,
+    input  prim_ram_1p_pkg::ram_1p_cfg_req_t [ibex_pkg::IC_NUM_WAYS-1:0] ram_cfg,
 
     input  logic [31:0]                  hart_id,      // Hart ID, usually static, can be read from Hardware Thread ID (mhartid) CSR
     input  logic [31:0]                  boot_addr,    // First program counter after reset = boot_addr + 0x80
@@ -66,50 +79,9 @@ module axi4l_ibex_top
     output crash_dump_t                  crash_dump,
     output logic                         double_fault_seen,
 
-    /* RISC-V Formal Interface */
-`ifdef RVFI
-    output logic                         rvfi_valid,
-    output logic [63:0]                  rvfi_order,
-    output logic [31:0]                  rvfi_insn,
-    output logic                         rvfi_trap,
-    output logic                         rvfi_halt,
-    output logic                         rvfi_intr,
-    output logic [ 1:0]                  rvfi_mode,
-    output logic [ 1:0]                  rvfi_ixl,
-    output logic [ 4:0]                  rvfi_rs1_addr,
-    output logic [ 4:0]                  rvfi_rs2_addr,
-    output logic [ 4:0]                  rvfi_rs3_addr,
-    output logic [31:0]                  rvfi_rs1_rdata,
-    output logic [31:0]                  rvfi_rs2_rdata,
-    output logic [31:0]                  rvfi_rs3_rdata,
-    output logic [ 4:0]                  rvfi_rd_addr,
-    output logic [31:0]                  rvfi_rd_wdata,
-    output logic [31:0]                  rvfi_pc_rdata,
-    output logic [31:0]                  rvfi_pc_wdata,
-    output logic [31:0]                  rvfi_mem_addr,
-    output logic [ 3:0]                  rvfi_mem_rmask,
-    output logic [ 3:0]                  rvfi_mem_wmask,
-    output logic [31:0]                  rvfi_mem_rdata,
-    output logic [31:0]                  rvfi_mem_wdata,
-    output logic [31:0]                  rvfi_ext_pre_mip,
-    output logic [31:0]                  rvfi_ext_post_mip,
-    output logic                         rvfi_ext_nmi,
-    output logic                         rvfi_ext_nmi_int,
-    output logic                         rvfi_ext_debug_req,
-    output logic                         rvfi_ext_debug_mode,
-    output logic                         rvfi_ext_rf_wr_suppress,
-    output logic [63:0]                  rvfi_ext_mcycle,
-    output logic [31:0]                  rvfi_ext_mhpmcounters [10],
-    output logic [31:0]                  rvfi_ext_mhpmcountersh [10],
-    output logic                         rvfi_ext_ic_scr_key_valid,
-    output logic                         rvfi_ext_irq_valid,
-    output logic                         rvfi_ext_expanded_insn_valid,
-    output logic [15:0]                  rvfi_ext_expanded_insn,
-    output logic                         rvfi_ext_expanded_insn_last,
-`endif
-
     /* CPU Control Signals */
     input  ibex_mubi_t                   fetch_enable,
+    input  ibex_mubi_t                   mcounteren_writable,
     output logic                         alert_minor,
     output logic                         alert_major_internal,
     output logic                         alert_major_bus,
@@ -136,21 +108,24 @@ module axi4l_ibex_top
    core_if instr_core (.rst_n, .clk);
    core_if data_core  (.rst_n, .clk);
 
-`ifdef USE_TRACER
+`ifdef RVFI
    ibex_top_tracing
 `else
      ibex_top
 `endif
-       #(.PMPEnable                    (PMPEnable),
+       #(.BaseIsa                      (BaseIsa),
+         .PMPEnable                    (PMPEnable),
          .PMPGranularity               (PMPGranularity),
          .PMPNumRegions                (PMPNumRegions),
          .MHPMCounterNum               (MHPMCounterNum),
          .MHPMCounterWidth             (MHPMCounterWidth),
-`ifndef USE_TRACER
+`ifndef RVFI
          .PMPRstCfg                    (PMPRstCfg),
          .PMPRstAddr                   (PMPRstAddr),
          .PMPRstMsecCfg                (PMPRstMsecCfg),
 `endif
+         .CheriotRevBitmapAddrWidth    (CheriotRevBitmapAddrWidth),
+         .CheriotRevBitmapBaseAddr     (CheriotRevBitmapBaseAddr),     
          .RV32E                        (RV32E),
          .RV32M                        (RV32M),
          .RV32B                        (RV32B),
@@ -168,27 +143,42 @@ module axi4l_ibex_top
          .MemECC                       (MemECC),
          .MemDataWidth                 (MemDataWidth),
          .ICacheScramble               (ICacheScramble),
-`ifndef USE_TRACER
+`ifndef RVFI
          .ICacheScrNumPrinceRoundsHalf (ICacheScrNumPrinceRoundsHalf),
+         .ICacheTweakInfection         (ICacheTweakInfection),
 `endif
          .RndCnstLfsrSeed              (RndCnstLfsrSeed),
          .RndCnstLfsrPerm              (RndCnstLfsrPerm),
          .DmBaseAddr                   (DmBaseAddr),
          .DmAddrMask                   (DmAddrMask),
          .DmHaltAddr                   (DmHaltAddr),
-         .DmExceptionAddr              (DmExceptionAddr))
+         .DmExceptionAddr              (DmExceptionAddr)
+`ifndef RVFI
+         ,
+         .RndCnstIbexKey               (RndCnstIbexKey),
+         .RndCnstIbexNonce             (RndCnstIbexNonce),
+         .CsrMvendorId                 (CsrMvendorId),
+         .CsrMimpId                    (CsrMimpId)
+`endif
+)
    inst_ibex_top
      (.clk_i                     (clk),
       .rst_ni                    (rst_n),
 
       .test_en_i                 (test_en),
       .ram_cfg_icache_tag_i      (ram_cfg),
-      .ram_cfg_rsp_icache_tag_o  (),
+      .ram_cfg_icache_tag_o      (),
       .ram_cfg_icache_data_i     (ram_cfg),
-      .ram_cfg_rsp_icache_data_o (),
+      .ram_cfg_icache_data_o     (),
+
+      .cheriot_enable_i          ('0),
+      .cheriot_enable_shadow_i   ('0),
+      .cheriot_enable_cmp_i      ('0),
 
       .hart_id_i                 (hart_id),
       .boot_addr_i               (boot_addr),
+
+      .trvk_heap_base_addr_i     ('0),
 
       .instr_req_o               (instr_core.req),    // Request valid, must stay high until instr_gnt is high for one cycle
       .instr_gnt_i               (instr_core.gnt),    // The other side accepted the request. instr_req may be deasserted in the next cycle.
@@ -206,9 +196,19 @@ module axi4l_ibex_top
       .data_addr_o               (data_core.addr),    // Address, word aligned
       .data_wdata_o              (data_core.wdata),   // Data to be written to memory, sent together with data_req
       .data_wdata_intg_o         (),
+      .data_tag_o                (),
       .data_rdata_i              (data_core.rdata),   // Data read from memory
       .data_rdata_intg_i         ('0),
+      .data_tag_i                ('0),
       .data_err_i                (data_core.err),     // Error response from the bus or the memory: request cannot be handled. High in case of an error.
+
+      .trvk_revbm_req_o          (),
+      .trvk_revbm_gnt_i          (1'b0),
+      .trvk_revbm_rvalid_i       (1'b0),
+      .trvk_revbm_addr_o         (),
+      .trvk_revbm_rdata_i        ('0),
+      .trvk_revbm_rdata_intg_i   ('0),
+      .trvk_revbm_err_i          (1'b0),
 
       .irq_software_i            (irq_software),
       .irq_timer_i               (irq_timer),
@@ -226,14 +226,13 @@ module axi4l_ibex_top
       .double_fault_seen_o       (double_fault_seen),
 
       .fetch_enable_i            (fetch_enable),
+      .mcounteren_writable_i     (mcounteren_writable),
       .alert_minor_o             (alert_minor),
       .alert_major_internal_o    (alert_major_internal),
       .alert_major_bus_o         (alert_major_bus),
       .core_sleep_o              (core_sleep),
 
-`ifndef USE_TRACER
       .scan_rst_ni               (scan_rst_n),
-`endif
 
       .lockstep_cmp_en_o,
 
@@ -245,7 +244,10 @@ module axi4l_ibex_top
       .data_wdata_intg_shadow_o,
 
       .instr_req_shadow_o,
-      .instr_addr_shadow_o);
+      .instr_addr_shadow_o,
+
+      .trvk_revbm_req_shadow_o   (),
+      .trvk_revbm_addr_shadow_o  ());
 
    /* AXI4-Lite */
    assign

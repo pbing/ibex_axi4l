@@ -1,36 +1,32 @@
-+define+ASSERTS_OFF
++libext+.sv
 
 +incdir+../../../../common_cells/include
-../../../../common_cells/src/cdc_2phase_clearable.sv
-../../../../common_cells/src/cdc_4phase.sv
-../../../../common_cells/src/cdc_reset_ctrlr_pkg.sv
-../../../../common_cells/src/cdc_reset_ctrlr.sv
-../../../../common_cells/src/deprecated/fifo_v2.sv
-../../../../common_cells/src/fifo_v3.sv
-../../../../common_cells/src/spill_register.sv
-../../../../common_cells/src/spill_register_flushable.sv
-../../../../common_cells/src/sync.sv
+-y ../../../../common_cells/src
+-y ../../../../common_cells/src/deprecated
+../../../../common_cells/src/cc_pkg.sv
+../../../../common_cells/src/cc_cdc_reset_ctrlr.sv
+../../../../common_cells/src/cc_cdc_4phase.sv
 
+-y ../../../../tech_cells_generic/src/rtl
 ../../../../tech_cells_generic/src/rtl/tc_clk.sv
 
-+incdir+../../../../ibex/vendor/lowrisc_ip/ip/prim/rtl
+-y ../../../../ibex/vendor/lowrisc_ip/ip/prim/rtl
+-y ../../../../ibex/vendor/lowrisc_ip/ip/prim_generic/rtl
 +incdir+../../../../ibex/vendor/lowrisc_ip/dv/sv/dv_utils
 ../../../../ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_cipher_pkg.sv
 ../../../../ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_count_pkg.sv
 ../../../../ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_mubi_pkg.sv
 ../../../../ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_pkg.sv
 ../../../../ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_util_pkg.sv
-../../../../ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_buf.sv
-../../../../ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_clock_gating.sv
-../../../../ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_pkg.sv
 ../../../../ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_ram_1p_pkg.sv
-../../../../ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_ram_1p.sv
+
 ../../../../ibex/rtl/ibex_pkg.sv
+../../../../ibex/rtl/ibex_cheriot_pkg.sv
 ../../../../ibex/rtl/ibex_alu.sv
 ../../../../ibex/rtl/ibex_branch_predict.sv
+../../../../ibex/rtl/ibex_cheriot_ex.sv
 ../../../../ibex/rtl/ibex_compressed_decoder.sv
 ../../../../ibex/rtl/ibex_controller.sv
-../../../../ibex/rtl/ibex_core.sv
 ../../../../ibex/rtl/ibex_counter.sv
 ../../../../ibex/rtl/ibex_cs_registers.sv
 ../../../../ibex/rtl/ibex_csr.sv
@@ -50,10 +46,11 @@
 ../../../../ibex/rtl/ibex_register_file_ff.sv
 ../../../../ibex/rtl/ibex_register_file_fpga.sv
 ../../../../ibex/rtl/ibex_register_file_latch.sv
-../../../../ibex/rtl/ibex_tracer_pkg.sv
-../../../../ibex/rtl/ibex_tracer.sv
 ../../../../ibex/rtl/ibex_wb_stage.sv
+../../../../ibex/rtl/ibex_core.sv
 ../../../../ibex/rtl/ibex_top.sv
+../../../../ibex/rtl/ibex_tracer.sv
+../../../../ibex/rtl/ibex_tracer_pkg.sv
 ../../../../ibex/rtl/ibex_top_tracing.sv
 
 ../../../../riscv-dbg/src/dm_pkg.sv
