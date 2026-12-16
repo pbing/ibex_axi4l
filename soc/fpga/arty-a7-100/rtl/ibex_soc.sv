@@ -98,7 +98,10 @@ module ibex_soc
       .data_axi                 (axim[1]),
 
       .test_en                  (1'b0),
-      .ram_cfg                  ('{default: prim_ram_1p_pkg::RAM_1P_CFG_REQ_DEFAULT}),
+      .ram_cfg_icache_tag_i     ('{default: prim_ram_1p_pkg::RAM_1P_CFG_REQ_DEFAULT}),
+      .ram_cfg_icache_tag_o     (),
+      .ram_cfg_icache_data_i    ('{default: prim_ram_1p_pkg::RAM_1P_CFG_REQ_DEFAULT}),
+      .ram_cfg_icache_data_o    (),
 
       .hart_id                  (32'h00000000),
       .boot_addr                (32'h00000000),
@@ -127,17 +130,17 @@ module ibex_soc
 
       .scan_rst_n               (1'b1),
 
-      .lockstep_cmp_en_o        (),
+      .lockstep_cmp_en          (),
 
-      .data_req_shadow_o        (),
-      .data_we_shadow_o         (),
-      .data_be_shadow_o         (),
-      .data_addr_shadow_o       (),
-      .data_wdata_shadow_o      (),
-      .data_wdata_intg_shadow_o (),
+      .data_req_shadow          (),
+      .data_we_shadow           (),
+      .data_be_shadow           (),
+      .data_addr_shadow         (),
+      .data_wdata_shadow        (),
+      .data_wdata_intg_shadow   (),
 
-      .instr_req_shadow_o       (),
-      .instr_addr_shadow_o      ());
+      .instr_req_shadow         (),
+      .instr_addr_shadow        ());
 
    axi4l_dm_top u_dm_top
      (.clk,

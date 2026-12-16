@@ -56,7 +56,10 @@ module axi4l_ibex_top
     axi4l_if.master                      data_axi,     // AXI4-Lite interface for data memory
 
     input  logic                         test_en,      // Test input, enables clock
-    input  prim_ram_1p_pkg::ram_1p_cfg_req_t [ibex_pkg::IC_NUM_WAYS-1:0] ram_cfg,
+    input  prim_ram_1p_pkg::ram_1p_cfg_req_t [ibex_pkg::IC_NUM_WAYS-1:0] ram_cfg_icache_tag_i,
+    output prim_ram_1p_pkg::ram_1p_cfg_rsp_t [ibex_pkg::IC_NUM_WAYS-1:0] ram_cfg_icache_tag_o,
+    input  prim_ram_1p_pkg::ram_1p_cfg_req_t [ibex_pkg::IC_NUM_WAYS-1:0] ram_cfg_icache_data_i,
+    output prim_ram_1p_pkg::ram_1p_cfg_rsp_t [ibex_pkg::IC_NUM_WAYS-1:0] ram_cfg_icache_data_o,
 
     input  logic [31:0]                  hart_id,      // Hart ID, usually static, can be read from Hardware Thread ID (mhartid) CSR
     input  logic [31:0]                  boot_addr,    // First program counter after reset = boot_addr + 0x80
@@ -91,19 +94,19 @@ module axi4l_ibex_top
     input logic                          scan_rst_n,
 
     // Lockstep signals
-    output ibex_mubi_t                   lockstep_cmp_en_o,
+    output ibex_mubi_t                   lockstep_cmp_en,
 
     // Shadow core data interface outputs
-    output logic                         data_req_shadow_o,
-    output logic                         data_we_shadow_o,
-    output logic [3:0]                   data_be_shadow_o,
-    output logic [31:0]                  data_addr_shadow_o,
-    output logic [31:0]                  data_wdata_shadow_o,
-    output logic [6:0]                   data_wdata_intg_shadow_o,
+    output logic                         data_req_shadow,
+    output logic                         data_we_shadow,
+    output logic [3:0]                   data_be_shadow,
+    output logic [31:0]                  data_addr_shadow,
+    output logic [31:0]                  data_wdata_shadow,
+    output logic [6:0]                   data_wdata_intg_shadow,
 
     // Shadow core instruction interface outputs
-    output logic                         instr_req_shadow_o,
-    output logic [31:0]                  instr_addr_shadow_o);
+    output logic                         instr_req_shadow,
+    output logic [31:0]                  instr_addr_shadow);
 
    core_if instr_core (.rst_n, .clk);
    core_if data_core  (.rst_n, .clk);
@@ -125,7 +128,7 @@ module axi4l_ibex_top
          .PMPRstMsecCfg                (PMPRstMsecCfg),
 `endif
          .CheriotRevBitmapAddrWidth    (CheriotRevBitmapAddrWidth),
-         .CheriotRevBitmapBaseAddr     (CheriotRevBitmapBaseAddr),     
+         .CheriotRevBitmapBaseAddr     (CheriotRevBitmapBaseAddr),
          .RV32E                        (RV32E),
          .RV32M                        (RV32M),
          .RV32B                        (RV32B),
@@ -160,20 +163,20 @@ module axi4l_ibex_top
          .CsrMvendorId                 (CsrMvendorId),
          .CsrMimpId                    (CsrMimpId)
 `endif
-)
+         )
    inst_ibex_top
      (.clk_i                     (clk),
       .rst_ni                    (rst_n),
 
       .test_en_i                 (test_en),
-      .ram_cfg_icache_tag_i      (ram_cfg),
-      .ram_cfg_icache_tag_o      (),
-      .ram_cfg_icache_data_i     (ram_cfg),
-      .ram_cfg_icache_data_o     (),
+      .ram_cfg_icache_tag_i,
+      .ram_cfg_icache_tag_o,
+      .ram_cfg_icache_data_i,
+      .ram_cfg_icache_data_o,
 
-      .cheriot_enable_i          ('0),
-      .cheriot_enable_shadow_i   ('0),
-      .cheriot_enable_cmp_i      ('0),
+      .cheriot_enable_i          (IbexMuBiOff),
+      .cheriot_enable_shadow_i   (IbexMuBiOff),
+      .cheriot_enable_cmp_i      (IbexMuBiOff),
 
       .hart_id_i                 (hart_id),
       .boot_addr_i               (boot_addr),
@@ -199,7 +202,7 @@ module axi4l_ibex_top
       .data_tag_o                (),
       .data_rdata_i              (data_core.rdata),   // Data read from memory
       .data_rdata_intg_i         ('0),
-      .data_tag_i                ('0),
+      .data_tag_i                (IbexMuBiOff),
       .data_err_i                (data_core.err),     // Error response from the bus or the memory: request cannot be handled. High in case of an error.
 
       .trvk_revbm_req_o          (),
@@ -234,17 +237,17 @@ module axi4l_ibex_top
 
       .scan_rst_ni               (scan_rst_n),
 
-      .lockstep_cmp_en_o,
+      .lockstep_cmp_en_o         (lockstep_cmp_en),
 
-      .data_req_shadow_o,
-      .data_we_shadow_o,
-      .data_be_shadow_o,
-      .data_addr_shadow_o,
-      .data_wdata_shadow_o,
-      .data_wdata_intg_shadow_o,
+      .data_req_shadow_o         (data_req_shadow),
+      .data_we_shadow_o          (data_we_shadow),
+      .data_be_shadow_o          (data_be_shadow),
+      .data_addr_shadow_o        (data_addr_shadow),
+      .data_wdata_shadow_o       (data_wdata_shadow),
+      .data_wdata_intg_shadow_o  (data_wdata_intg_shadow),
 
-      .instr_req_shadow_o,
-      .instr_addr_shadow_o,
+      .instr_req_shadow_o        (instr_req_shadow),
+      .instr_addr_shadow_o       (instr_addr_shadow),
 
       .trvk_revbm_req_shadow_o   (),
       .trvk_revbm_addr_shadow_o  ());
