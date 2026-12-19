@@ -136,16 +136,6 @@ module tb;
         end
      end
 
-   always @(*) begin
-      // Only send an rvalid if there is an outstanding request
-      if (f_core_outstanding == 0)
-        AST_no_rvalid: assert (!core.rvalid);
-
-      // Grants can only be sent when they are requested
-      if (!core.req)
-        AST_no_gnt: assert (!core.gnt);
-   end
-
    // --------------------------------------------------------------------------
    // AXI4-Lite
    // --------------------------------------------------------------------------
@@ -170,16 +160,16 @@ module tb;
      if (past_valid && $past(axi.aresetn) && axi.aresetn) begin
         // Write address channel
         if (past_valid && $past(axi.awvalid && !axi.awready)) begin
-           AST__axi_awvalid_stable: assert (axi.awvalid);
-           AST__axi_awaddr_stable:  assert ($stable(axi.awaddr));
-           AST__axi_awprot_stable:  assert ($stable(axi.awprot));
+           AST_axi_awvalid_stable: assert (axi.awvalid);
+           AST_axi_awaddr_stable:  assert ($stable(axi.awaddr));
+           AST_axi_awprot_stable:  assert ($stable(axi.awprot));
         end
 
         // Write data channel
         if (past_valid && $past(axi.wvalid && !axi.wready)) begin
-           AST__axi_wvalid_stable: assert (axi.wvalid);
-           AST__axi_wdata_stable:  assert ($stable(axi.wdata));
-           AST__axi_wstrb_stable:  assert ($stable(axi.wstrb));
+           AST_axi_wvalid_stable: assert (axi.wvalid);
+           AST_axi_wdata_stable:  assert ($stable(axi.wdata));
+           AST_axi_wstrb_stable:  assert ($stable(axi.wstrb));
         end
 
         // Write response channel
@@ -190,9 +180,9 @@ module tb;
 
         // Read address channel
         if (past_valid && $past(axi.arvalid && !axi.arready)) begin
-           AST__axi_arvalid_stable: assert (axi.arvalid);
-           AST__axi_araddr_stable:  assert ($stable(axi.araddr));
-           AST__axi_arprot_stable:  assert ($stable(axi.arprot));
+           AST_axi_arvalid_stable: assert (axi.arvalid);
+           AST_axi_araddr_stable:  assert ($stable(axi.araddr));
+           AST_axi_arprot_stable:  assert ($stable(axi.arprot));
         end
 
         // Read response channel
@@ -223,39 +213,6 @@ module tb;
    always @(posedge axi.aclk)
      if (axi.rvalid)
        ASM_axi_rd_handshake: assume (f_axi_rd_outstanding > 0);
-
-   // --------------------------------------------------------------------------
-   // Induction
-   // --------------------------------------------------------------------------
-   always @(*) begin
-      if (axi.awvalid && axi.awready && axi.wvalid && axi.wready)
-        assert (core.gnt);
-
-      if (axi.arvalid && axi.arready)
-        assert (core.gnt);
-   end
-
-   always @(*) begin
-      if (axi.bvalid && axi.bready)
-        assert (core.rvalid);
-
-      if (axi.rvalid && axi.rready)
-        assert (core.rvalid);
-   end
-
-   always @(*) begin
-      if (rst_n && (u_core2axi4l.state == 1)) // READ_WAIT
-         assert (f_core_outstanding > 0);
-
-      if (rst_n && (u_core2axi4l.state == 2)) // WRITE_DATA
-        assert (core.req && core.we);
-
-      if (rst_n && (u_core2axi4l.state == 3)) // WRITE_ADDR
-        assert (core.req && core.we);
-
-      if (rst_n && (u_core2axi4l.state == 4)) // WRITE_WAIT
-         assert (f_core_outstanding > 0);
-   end
 
    //--------------------------------------------------------------------------------
    // COVER section

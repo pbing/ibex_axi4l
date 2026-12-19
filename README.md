@@ -69,12 +69,19 @@ Type "apropos word" to search for commands related to "word"...
 Reading symbols from led.elf...
 Remote debugging using localhost:3333
 ```
-### Cycles per Instruction (CPI)
+#### Timing without ICACHE
 | Program    | Cycles | Instructions | CPI  |
 |------------|--------|--------------|------|
-| crc_32     | 54928  | 23689        | 2.32 |
-| nettle-aes | 153360 | 64380        | 2.38 |
-| geom. mean |        |              | 2.35 |
+| crc_32     | 84465  | 23689        | 3.57 |
+| nettle-aes | 261631 | 64380        | 4.06 |
+| geom. mean |        |              | 3.81 |
+
+#### Timing with ICACHE
+| Program    | Cycles | Instructions | CPI  |
+|------------|--------|--------------|------|
+| crc_32     | 50634  | 23689        | 2.14 |
+| nettle-aes | 146540 | 64380        | 2.28 |
+| geom. mean |        |              | 2.21 |
 
 ## FPGA Implementation
 Implementation was done with an [Arty A7-100T](https://digilent.com/shop/arty-a7-100t-artix-7-fpga-development-board/).

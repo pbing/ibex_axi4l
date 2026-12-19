@@ -1,7 +1,4 @@
-/* Core memory interface to AXI4-Lite converter
- *
- * Based on https://github.com/pulp-platform/core2axi
- */
+/* Core memory interface to AXI4-Lite converter */
 
 module core2axi4l
   (
@@ -16,110 +13,33 @@ module core2axi4l
 
    import axi4l_pkg::*;
 
-   enum logic [2:0] {IDLE, READ_WAIT, WRITE_DATA, WRITE_ADDR, WRITE_WAIT} state, state_next;
+   assign core.gnt = ((core.we && axi.awready && axi.wready) || (!core.we && axi.arready));
 
-   // main FSM
-   always_comb begin
-      state_next  = state;
-      core.gnt    = 1'b0;
-      core.rvalid = 1'b0;
-      axi.awvalid = 1'b0;
-      axi.arvalid = 1'b0;
-      axi.rready  = 1'b0;
-      axi.wvalid  = 1'b0;
-      axi.bready  = 1'b0;
+   // Write address channel
+   assign
+     axi.awvalid = (core.req && core.gnt && core.we),
+     axi.awaddr  = core.addr,
+     axi.awprot  = 3'b000;
 
-      case (state)
-        // wait for a request to come in from the core
-        IDLE:
-          // the same logic is also inserted in READ_WAIT and WRITE_WAIT, if you
-          // change it here, take care to change it there too!
-          if (core.req)
-            // send address over aw channel for writes,
-            // over ar channels for reads
-            if (core.we) begin
-               axi.awvalid = 1'b1;
-               axi.wvalid  = 1'b1;
-               if (axi.awready)
-                 if (axi.wready) begin
-                    core.gnt = 1'b1;
-                    state_next = WRITE_WAIT;
-                 end
-                 else
-                   state_next = WRITE_DATA;
-               else
-                 if (axi.wready)
-                   state_next = WRITE_ADDR;
-            end
-            else begin
-               axi.arvalid = 1'b1;
-               if (axi.arready) begin
-                  core.gnt = 1'b1;
-                  state_next = READ_WAIT;
-               end
-            end
+   // Write data channel
+   assign
+     axi.wvalid = (core.req && core.gnt && core.we),
+     axi.wdata  = core.wdata,
+     axi.wstrb  = core.be;
 
-        // if the bus has not accepted our write data right away, but has
-        // accepted the address already
-        WRITE_DATA:
-          begin
-             axi.wvalid = 1'b1;
-             if (axi.wready) begin
-                core.gnt = 1'b1;
-                state_next = WRITE_WAIT;
-             end
-          end
+   // Read address channel
+   assign
+     axi.arvalid = (core.req && core.gnt && !core.we),
+     axi.araddr  = core.addr,
+     axi.arprot  = 3'b000;
 
-        // the bus has accepted the write data, but not yet the address
-        // this happens very seldom, but we still have to deal with the
-        // situation
-        WRITE_ADDR:
-          begin
-             axi.awvalid = 1'b1;
-             if (axi.awready) begin
-                core.gnt = 1'b1;
-                state_next = WRITE_WAIT;
-             end
-          end
+   // Response channels
+   assign
+     core.rvalid = (axi.rvalid || axi.bvalid),
+     core.rdata  = axi.rdata,
+     core.err    = (axi.rvalid && (axi.rresp != OKAY)) || (axi.bvalid && (axi.bresp != OKAY));
 
-        // we have sent the address and data and just wait for the write data to
-        // be done
-        WRITE_WAIT:
-          begin
-             axi.bready = 1'b1;
-             if (axi.bvalid) begin
-                core.rvalid = 1'b1;
-                state_next = IDLE;
-             end
-          end
-
-        // we wait for the read response, address has been sent successfully
-        READ_WAIT:
-          if (axi.rvalid) begin
-             core.rvalid = 1'b1;
-             axi.rready = 1'b1;
-             state_next = IDLE;
-          end
-
-        default state_next = IDLE;
-      endcase
-   end
-
-   always_ff @(posedge core.clk or negedge core.rst_n)
-     if (!core.rst_n)
-       state <= IDLE;
-     else
-       state <= state_next;
-
-   assign axi.wdata   = core.wdata;
-   assign axi.wstrb   = core.be;
-
-   assign axi.awaddr  = core.addr;
-   assign axi.awprot  = '0;
-
-   assign axi.araddr  = core.addr;
-   assign axi.arprot  = '0;
-
-   assign core.rdata  = axi.rdata;
-   assign core.err    = (axi.rvalid && (axi.rresp != OKAY)) || (axi.bvalid && (axi.bresp != OKAY));
+   assign
+     axi.bready = 1'b1,
+     axi.rready = 1'b1;
 endmodule
