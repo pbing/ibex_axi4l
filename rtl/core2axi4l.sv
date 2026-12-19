@@ -19,7 +19,7 @@ module core2axi4l
    assign
      axi.awvalid = (core.req && core.gnt && core.we),
      axi.awaddr  = core.addr,
-     axi.awprot  = 3'b000;
+     axi.awprot  = prot_t'('0);
 
    // Write data channel
    assign
@@ -31,7 +31,7 @@ module core2axi4l
    assign
      axi.arvalid = (core.req && core.gnt && !core.we),
      axi.araddr  = core.addr,
-     axi.arprot  = 3'b000;
+     axi.arprot  = prot_t'('0);
 
    // Response channels
    assign
