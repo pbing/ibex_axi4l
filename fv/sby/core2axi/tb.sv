@@ -18,20 +18,20 @@ module tb;
    // Helper code
    //--------------------------------------------------------------------------------
    initial rst_n <= 1'b0;
-   always @(posedge axi.aclk) rst_n <= 1'b1;
+   always @(posedge clk) rst_n <= 1'b1;
 
-   initial axi.aresetn <= 1'b0;
-   always @(posedge axi.aclk) axi.aresetn <= 1'b1;
+   initial aresetn <= 1'b0;
+   always @(posedge aclk) aresetn <= 1'b1;
 
    logic past_valid;
    initial past_valid <= 1'b0;
-   always @(posedge axi.aclk)
+   always @(posedge aclk)
      past_valid <= 1'b1;
 
    always @(*)
      if (!past_valid) begin
         assume(!rst_n);
-        assume(!axi.aresetn);
+        assume(!aresetn);
      end
 
    initial f_core_outstanding <= 0;
@@ -40,9 +40,9 @@ module tb;
        f_core_outstanding <= 0;
      else
        if ((core.req && core.gnt) && !core.rvalid)
-         f_core_outstanding = f_core_outstanding + 1;
+         f_core_outstanding <= f_core_outstanding + 1;
        else if (!(core.req && core.gnt) && core.rvalid)
-         f_core_outstanding = f_core_outstanding - 1;
+         f_core_outstanding <= f_core_outstanding - 1;
 
    // prevent overflow
    always @(*)
@@ -63,35 +63,38 @@ module tb;
 
    // Count outstanding write address channel requests
    initial f_axi_awr_outstanding = 0;
-   always @(posedge axi.aclk)
-     if (!axi.aresetn)
+   always @(posedge aclk)
+     if (!aresetn)
        f_axi_awr_outstanding <= 0;
      else
        case({axi_awr_req, axi_wr_ack})
          2'b10: f_axi_awr_outstanding <= f_axi_awr_outstanding + 1'b1;
          2'b01: f_axi_awr_outstanding <= f_axi_awr_outstanding - 1'b1;
+         default ;
        endcase
 
    // Count outstanding write data channel requests
    initial f_axi_wr_outstanding = 0;
-   always @(posedge axi.aclk)
-     if (!axi.aresetn)
+   always @(posedge aclk)
+     if (!aresetn)
        f_axi_wr_outstanding <= 0;
      else
        case({axi_wr_req, axi_wr_ack})
          2'b10: f_axi_wr_outstanding <= f_axi_wr_outstanding + 1'b1;
          2'b01: f_axi_wr_outstanding <= f_axi_wr_outstanding - 1'b1;
+         default ;
        endcase
 
    // Count outstanding read requests
    initial f_axi_rd_outstanding = 0;
-   always @(posedge axi.aclk)
-     if (!axi.aresetn)
+   always @(posedge aclk)
+     if (!aresetn)
        f_axi_rd_outstanding <= 0;
      else
        case({axi_ard_req, axi_rd_ack})
          2'b10: f_axi_rd_outstanding <= f_axi_rd_outstanding + 1'b1;
          2'b01: f_axi_rd_outstanding <= f_axi_rd_outstanding - 1'b1;
+         default ;
        endcase
 
    int unsigned cvr_writes;
@@ -147,8 +150,8 @@ module tb;
       ASM_axi_rready_initial:  assume (!axi.rvalid);
    end
 
-   always @(posedge axi.aclk)
-     if (past_valid && $past(!axi.aresetn)) begin
+   always @(posedge aclk)
+     if (past_valid && $past(!aresetn)) begin
         AST_axi_awvalid_reset: assert (!axi.awvalid);
         AST_axi_wvalid_reset:  assert (!axi.wvalid);
         ASM_axi_bvalid_reset:  assume (!axi.bvalid);
@@ -156,8 +159,8 @@ module tb;
         ASM_axi_rvalid_reset:  assume (!axi.rvalid);
      end
 
-   always @(posedge axi.aclk)
-     if (past_valid && $past(axi.aresetn) && axi.aresetn) begin
+   always @(posedge aclk)
+     if (past_valid && $past(aresetn) && aresetn) begin
         // Write address channel
         if (past_valid && $past(axi.awvalid && !axi.awready)) begin
            AST_axi_awvalid_stable: assert (axi.awvalid);
@@ -202,7 +205,7 @@ module tb;
    end
 
    // No BVALID w/o an outstanding request
-   always @(posedge axi.aclk)
+   always @(posedge aclk)
      if (axi.bvalid)
        begin
           ASM_axi_awr_handshake: assume (f_axi_awr_outstanding > 0);
@@ -210,7 +213,7 @@ module tb;
        end
 
    // No RVALID w/o an outstanding request
-   always @(posedge axi.aclk)
+   always @(posedge aclk)
      if (axi.rvalid)
        ASM_axi_rd_handshake: assume (f_axi_rd_outstanding > 0);
 
