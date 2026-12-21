@@ -17,19 +17,19 @@ module core2axi4l
 
    // Write address channel
    assign
-     axi.awvalid = (core.req && core.gnt && core.we),
+     axi.awvalid = (core.req && core.we),
      axi.awaddr  = core.addr,
      axi.awprot  = prot_t'('0);
 
    // Write data channel
    assign
-     axi.wvalid = (core.req && core.gnt && core.we),
+     axi.wvalid = (core.req && core.we),
      axi.wdata  = core.wdata,
      axi.wstrb  = core.be;
 
    // Read address channel
    assign
-     axi.arvalid = (core.req && core.gnt && !core.we),
+     axi.arvalid = (core.req && !core.we),
      axi.araddr  = core.addr,
      axi.arprot  = prot_t'('0);
 
