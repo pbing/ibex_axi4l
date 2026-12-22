@@ -1,6 +1,5 @@
-verilator --cc \
+verilator --binary -o sim_main \
           -CFLAGS -std=c++20 \
-          --build --exe -o sim_main \
           --trace-fst --trace-structs \
           --top-module ibex_soc \
           -Wno-fatal -Wno-lint \
