@@ -132,9 +132,9 @@ module tb;
    initial begin
       ASM_axi_awvalid_initial: assume (!axi.awvalid);
       ASM_axi_wvalid_initial:  assume (!axi.wvalid);
-      ASM_axi_bready_initial:  assert (!axi.bvalid);
+      AST_axi_bready_initial:  assert (!axi.bvalid);
       ASM_axi_arvalid_initial: assume (!axi.arvalid);
-      ASM_axi_rready_initial:  assert (!axi.rvalid);
+      AST_axi_rready_initial:  assert (!axi.rvalid);
    end
 
    always @(posedge aclk)
@@ -237,4 +237,14 @@ module tb;
 
    always @(*)
      COV_axi_rd_wr_8: cover(cvr_reads + cvr_writes == 8);
+
+   // AW before W
+   always @(posedge aclk)
+     if (f_past_valid)
+       COV_axi_awr_wr: cover($past(axi_awr_req && !axi_wr_req) && axi_wr_req);
+
+   // W before AW
+   always @(posedge aclk)
+     if (f_past_valid)
+       COV_axi_wr_awr: cover($past(!axi_awr_req && axi_wr_req) && axi_awr_req);
 endmodule
