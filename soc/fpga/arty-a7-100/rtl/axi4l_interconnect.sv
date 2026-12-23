@@ -2,9 +2,9 @@
 
 module  axi4l_interconnect
   #(parameter axi_pkg::xbar_cfg_t Cfg = '0)
-  (axi4l_if.slave                                      axim[Cfg.NoSlvPorts], // AXI4-Lite master interfaces
-   axi4l_if.master                                     axis[Cfg.NoMstPorts], // AXI4-Lite slave interfaces
-   input axi_pkg::xbar_rule_32_t [Cfg.NoAddrRules-1:0] addr_map);            // address map
+   (axi4l_if.slave                                      axim[Cfg.NoSlvPorts], // AXI4-Lite master interfaces
+    axi4l_if.master                                     axis[Cfg.NoMstPorts], // AXI4-Lite slave interfaces
+    input axi_pkg::xbar_rule_32_t [Cfg.NoAddrRules-1:0] addr_map);            // address map
 
    AXI_LITE #(.AXI_ADDR_WIDTH(32), .AXI_DATA_WIDTH(32)) slv_ports[Cfg.NoSlvPorts-1:0]();
    AXI_LITE #(.AXI_ADDR_WIDTH(32), .AXI_DATA_WIDTH(32)) mst_ports[Cfg.NoMstPorts-1:0]();
