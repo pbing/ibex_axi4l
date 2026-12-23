@@ -69,29 +69,67 @@ Type "apropos word" to search for commands related to "word"...
 Reading symbols from led.elf...
 Remote debugging using localhost:3333
 ```
+## AXI-Lite crossbar
+The [AXI-Lite fully-connected crossbar](https://github.com/pulp-platform/axi/blob/master/doc/axi_lite_xbar.md)
+can be configured as 
+- combinational crossbar with zero latency
+- registered crossbar with additional latency cycles.
+
+### Interconnect with combinational crossbar
+Configuration: `FallThrough=1'b1` and `Latency=NO_LATENCY`.
+
+The combinational crossbar has the lowest latency but long combinational paths.
+This can lead to a decrease of the maximum clock frequency.
+
+An instruction cache does not improve the performance by a large amount.
+
 #### Timing without ICACHE
 | Program    | Cycles | Instructions | CPI  |
 |------------|--------|--------------|------|
-| crc_32     | 84465  | 23689        | 3.57 |
-| nettle-aes | 261631 | 64380        | 4.06 |
-| geom. mean |        |              | 3.81 |
+| crc_32     | 37072  | 23689        | 1.56 |
+| nettle-aes | 96894  | 64380        | 1.51 |
+| geom. mean |        |              | 1.53 |
 
 #### Timing with ICACHE
 | Program    | Cycles | Instructions | CPI  |
 |------------|--------|--------------|------|
-| crc_32     | 50634  | 23689        | 2.14 |
-| nettle-aes | 146540 | 64380        | 2.28 |
-| geom. mean |        |              | 2.21 |
+| crc_32     | 35044  | 23689        | 1.48 |
+| nettle-aes | 87819  | 64380        | 1.36 |
+| geom. mean |        |              | 1.42 |
+
+### Interconnect with registered crossbar
+Configuration: `FallThrough=1'b0` and `Latency=CUT_ALL_PORTS`.
+
+The crossbar can be configured with spill-registers. The recommenation
+is `CUT_ALL_AX` but only `CUT_ALL_PORTS` is working with this design.
+
+#### Timing without ICACHE
+| Program    | Cycles | Instructions | CPI  |
+|------------|--------|--------------|------|
+| crc_32     | 78338  | 23689        | 3.31 |
+| nettle-aes | 218874 | 64380        | 3.40 |
+| geom. mean |        |              | 3.35 |
+
+#### Timing with ICACHE
+| Program    | Cycles | Instructions | CPI  |
+|------------|--------|--------------|------|
+| crc_32     | 48583  | 23689        | 2.05 |
+| nettle-aes | 151415 | 64380        | 2.35 |
+| geom. mean |        |              | 2.20 |
+
 
 ## FPGA Implementation
 Implementation was done with an [Arty A7-100T](https://digilent.com/shop/arty-a7-100t-artix-7-fpga-development-board/).
 
 The clock for the SOC was 50 MHz.
 
-Resource utilization with instruction cache and four hardware breakpoints:
-| LUT  | Registers |
-|------|-----------|
-| 6569 | 4492      |
+Two variants were implemented. The clock for the SOC was 50 MHz.
 
+| Interconnect  | ICache | FallThrough | LatencyMode     | LUT | Registers |
+|---------------|--------|-------------|-----------------|-----|-----------|
+| combinational | 1'b0   | 1'b1        | NO\_LATENCY     |     |           |
+| registered    | 1'b1   | 1'b0        | CUT\_ALL\_PORTS |     |           |
+    
 ## Recources
+- Gisselquist Technology LLC, [Using a formal property file to verify an AXI-lite peripheral](https://zipcpu.com/formal/2018/12/28/axilite.html).
 - Gisselquist Technology LLC, [Building a custom yet functional AXI-lite slave](https://zipcpu.com/blog/2019/01/12/demoaxilite.html).

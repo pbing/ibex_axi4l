@@ -7,6 +7,12 @@
 ../../../../common_cells/src/cc_cdc_reset_ctrlr.sv
 ../../../../common_cells/src/cc_cdc_4phase.sv
 
++incdir+../../../../axi/include
+-y ../../../../axi/src
+../../../../axi/src/axi_pkg.sv
+-v ../../../../axi/src/axi_intf.sv
+-v ../../../../axi/src/axi_lite_xbar.sv
+
 -y ../../../../tech_cells_generic/src/rtl
 ../../../../tech_cells_generic/src/rtl/tc_clk.sv
 
@@ -74,10 +80,6 @@
 ../../../../rtl/axi4l_dm_top.sv
 ../../../../rtl/axi4l_if.sv
 ../../../../rtl/axi4l_ibex_top.sv
-
-../../../../wb2axip/rtl/addrdecode.v
-../../../../wb2axip/rtl/skidbuffer.v
-../../../../wb2axip/rtl/axilxbar.v
 
 ../../../../soc/fpga/arty-a7-100/lib/verilog/BSCANE2.sv
 ../../../../soc/fpga/arty-a7-100/lib/verilog/clkgen_50mhz.sv
