@@ -13,9 +13,6 @@
 [submodule "tech_cells_generic"]
 	path = tech_cells_generic
 	url = https://github.com/pulp-platform/tech_cells_generic.git
-[submodule "wb2axip"]
-	path = wb2axip
-	url = https://github.com/ZipCPU/wb2axip.git
 [submodule "axi"]
 	path = axi
 	url = https://github.com/pulp-platform/axi.git
