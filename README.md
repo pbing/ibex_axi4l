@@ -70,7 +70,7 @@ Reading symbols from led.elf...
 Remote debugging using localhost:3333
 ```
 
-## Ibex memory control vs. Wishbone bus
+## Ibex memory control vs. AXI4-Lite bus
 ![Ibex to AXI4-Lite timing diagram](/doc/wavedrom.svg)
 
 ## AXI-Lite crossbar
