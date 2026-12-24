@@ -69,6 +69,10 @@ Type "apropos word" to search for commands related to "word"...
 Reading symbols from led.elf...
 Remote debugging using localhost:3333
 ```
+
+## Ibex memory control vs. Wishbone bus
+![Ibex vs AXI4-Lite timing diagram][doc/wavedrom.svg]
+
 ## AXI-Lite crossbar
 The [AXI-Lite fully-connected crossbar](https://github.com/pulp-platform/axi/blob/master/doc/axi_lite_xbar.md)
 can be configured as 
