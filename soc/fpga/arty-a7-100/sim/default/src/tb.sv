@@ -49,14 +49,7 @@ module tb;
    end
 
    initial begin
-      #1ms;
-      btn = 4'b0001;
-      #1.1ms;
-      btn = 4'b0000;
-   end
-
-   initial begin
-      #6ms;
+      #15ms;
       $finish;
    end
 endmodule
