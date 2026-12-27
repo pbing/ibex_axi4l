@@ -5,13 +5,14 @@
 # Generate a baremetal application
 
 PROGRAM ?= led
-#PROGRAM_CFLAGS = -Wall -Os
-PROGRAM_CFLAGS = -Wall -ggdb -Og -DDEBUG
+PROGRAM_CFLAGS = -Wall -Os
+# PROGRAM_CFLAGS = -Wall -ggdb -Og -DDEBUG
 ARCH = rv32imc_zicsr
 #ARCH = rv32im_zicsr # to disable compressed instructions
-SRCS = $(PROGRAM).c
+SRCS = $(PROGRAM).cpp
 
 CC = riscv64-unknown-elf-gcc
+CXX = riscv64-unknown-elf-g++
 
 OBJCOPY ?= $(subst gcc,objcopy,$(wordlist 1,1,$(CC)))
 OBJDUMP ?= $(subst gcc,objdump,$(wordlist 1,1,$(CC)))
@@ -21,7 +22,7 @@ CRT ?= crt0.S
 CFLAGS ?= -march=$(ARCH) -mabi=ilp32 -static -mcmodel=medany \
 	-fvisibility=hidden -nostdlib -nostartfiles $(PROGRAM_CFLAGS)
 
-OBJS := ${SRCS:.c=.o} ${CRT:.S=.o}
+OBJS := ${SRCS:.cpp=.o} ${CRT:.S=.o}
 DEPS = $(OBJS:%.o=%.d)
 
 OUTFILES = $(PROGRAM).elf $(PROGRAM).vmem $(PROGRAM).bin $(PROGRAM).dis
@@ -54,8 +55,8 @@ $(PROGRAM).elf: $(OBJS) $(LINKER_SCRIPT)
 %.bin: %.elf
 	$(OBJCOPY) -O binary $< $@
 
-%.o: %.c
-	$(CC) $(CFLAGS) -MMD -c $(INCS) -o $@ $<
+%.o: %.cpp
+	$(CXX) $(CFLAGS) -MMD -c $(INCS) -o $@ $<
 
 %.o: %.S
 	$(CC) $(CFLAGS) -MMD -c $(INCS) -o $@ $<
