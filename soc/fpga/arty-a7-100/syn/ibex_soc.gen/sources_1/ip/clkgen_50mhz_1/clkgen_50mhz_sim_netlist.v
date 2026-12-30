@@ -1,9 +1,9 @@
 // Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
-// Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+// Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 // --------------------------------------------------------------------------------
-// Tool Version: Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
-// Date        : Sat Apr 19 13:22:33 2025
-// Host        : Bender running 64-bit Ubuntu 24.04.2 LTS
+// Tool Version: Vivado v.2026.2 (lin64) Build 6713330 Sat Nov 07 07:29:37 UTC 2026
+// Date        : Wed Dec 30 13:41:29 2026
+// Host        : Bender running 64-bit Ubuntu 26.04.1 LTS
 // Command     : write_verilog -force -mode funcsim
 //               /home/bernd/Projects/github.com/pbing/ibex_axi4l/soc/fpga/arty-a7-100/syn/ibex_soc.gen/sources_1/ip/clkgen_50mhz_1/clkgen_50mhz_sim_netlist.v
 // Design      : clkgen_50mhz

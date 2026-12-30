@@ -61,6 +61,7 @@
 // __primary_________100.000____________0.010
 
 `timescale 1ps/1ps
+`default_nettype wire
 
 module clkgen_50mhz_clk_wiz 
 
@@ -72,7 +73,9 @@ module clkgen_50mhz_clk_wiz
   // Input buffering
   //------------------------------------
 wire clk_in1_clkgen_50mhz;
+wire clk_in1_clkgen_50mhz_buf;
 wire clk_in2_clkgen_50mhz;
+wire clk_in2_clkgen_50mhz_buf;
   IBUF clkin1_ibufg
    (.O (clk_in1_clkgen_50mhz),
     .I (clk_in1));
@@ -88,12 +91,6 @@ wire clk_in2_clkgen_50mhz;
   //    * Unused outputs are labeled unused
 
   wire        clk_out1_clkgen_50mhz;
-  wire        clk_out2_clkgen_50mhz;
-  wire        clk_out3_clkgen_50mhz;
-  wire        clk_out4_clkgen_50mhz;
-  wire        clk_out5_clkgen_50mhz;
-  wire        clk_out6_clkgen_50mhz;
-  wire        clk_out7_clkgen_50mhz;
 
   wire [15:0] do_unused;
   wire        drdy_unused;

@@ -663,6 +663,9 @@ function [37:0] mmcm_frac_count_calc
 	pm_fall_frac_filtered	= pm_fall + pm_rise_frac - {pm_fall_frac[7:3], 3'b000};
 
 	div_calc	= mmcm_pll_divider(divide, duty_cycle); //Use to determine edge[7], no count[6]
+	// s change is done on July 17,2026 for CR-1217734 (2026-07-17): In fractional mode, wf_rise_frac/wf_fall_frac handle edge correction
+	// internally so EDGE bit (div_calc[13]) must be 0 regardless of integer part; fixes MMCME4_ADV-36/37.
+	if (frac > 0) div_calc[13] = 1'b0;
 	phase_calc	= mmcm_pll_phase(divide, phase);// returns{mx[1:0], phase_mux[2:0], delay_time[5:0]}
 		
       mmcm_frac_count_calc[37:0] =
