@@ -125,7 +125,7 @@ is `CUT_ALL_AX` but only `CUT_ALL_PORTS` is working with this design.
 ## FPGA Implementation
 Implementation was done with an [Arty A7-100T](https://digilent.com/shop/arty-a7-100t-artix-7-fpga-development-board/).
 
-Two variants were implemented. The clock for the SOC was 50 MHz.
+Two variants were implemented. The clock for the SOC was 25 MHz.
 
 | Interconnect  | ICache | FallThrough | LatencyMode     | LUT   | LUT RAM | Registers | WNS     |
 |---------------|--------|-------------|-----------------|-------|---------|-----------|---------|
