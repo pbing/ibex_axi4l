@@ -6,7 +6,7 @@ module crg
    output logic rst_n,
    output logic clk);
 
-   clkgen_50mhz u_glk_gen
+   clkgen_25mhz u_clkgen
      (.clk_out1 (clk),
       .clk_in1  (clk100m));
 
