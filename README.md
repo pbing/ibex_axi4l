@@ -90,14 +90,14 @@ An instruction cache does not improve the performance by a large amount.
 #### Timing without ICACHE
 | Program    | Cycles | Instructions | CPI  |
 |------------|--------|--------------|------|
-| crc_32     | 37072  | 23689        | 1.56 |
+| crc\_32    | 37072  | 23689        | 1.56 |
 | nettle-aes | 96894  | 64380        | 1.51 |
 | geom. mean |        |              | 1.53 |
 
 #### Timing with ICACHE
 | Program    | Cycles | Instructions | CPI  |
 |------------|--------|--------------|------|
-| crc_32     | 35044  | 23689        | 1.48 |
+| crc\_32    | 35044  | 23689        | 1.48 |
 | nettle-aes | 87819  | 64380        | 1.36 |
 | geom. mean |        |              | 1.42 |
 
@@ -110,14 +110,14 @@ is `CUT_ALL_AX` but only `CUT_ALL_PORTS` is working with this design.
 #### Timing without ICACHE
 | Program    | Cycles | Instructions | CPI  |
 |------------|--------|--------------|------|
-| crc_32     | 78338  | 23689        | 3.31 |
+| crc\_32    | 78338  | 23689        | 3.31 |
 | nettle-aes | 218874 | 64380        | 3.40 |
 | geom. mean |        |              | 3.35 |
 
 #### Timing with ICACHE
 | Program    | Cycles | Instructions | CPI  |
 |------------|--------|--------------|------|
-| crc_32     | 48583  | 23689        | 2.05 |
+| crc\_32    | 48583  | 23689        | 2.05 |
 | nettle-aes | 151415 | 64380        | 2.35 |
 | geom. mean |        |              | 2.20 |
 
@@ -125,14 +125,15 @@ is `CUT_ALL_AX` but only `CUT_ALL_PORTS` is working with this design.
 ## FPGA Implementation
 Implementation was done with an [Arty A7-100T](https://digilent.com/shop/arty-a7-100t-artix-7-fpga-development-board/).
 
-The clock for the SOC was 50 MHz.
-
 Two variants were implemented. The clock for the SOC was 50 MHz.
 
-| Interconnect  | ICache | FallThrough | LatencyMode     | LUT | Registers |
-|---------------|--------|-------------|-----------------|-----|-----------|
-| combinational | 1'b0   | 1'b1        | NO\_LATENCY     |     |           |
-| registered    | 1'b1   | 1'b0        | CUT\_ALL\_PORTS |     |           |
+| Interconnect  | ICache | FallThrough | LatencyMode     | LUT   | LUT RAM | Registers | WNS     |
+|---------------|--------|-------------|-----------------|-------|---------|-----------|---------|
+| combinational | 1'b0   | 1'b1        | NO\_LATENCY     | 8673  | 44      | 4476      | 3.6 ns  |
+| registered    | 1'b1   | 1'b0        | CUT\_ALL\_PORTS | 10633 | 732     | 6818      | 16.8 ns |
+
+The worst negative slack (WNS) of the registered interconnect is large enough to increase the clock frequency to about 40 MHz
+at the trade-off of an increased resource usage of the FPGA.
     
 ## Recources
 - Gisselquist Technology LLC, [Using a formal property file to verify an AXI-lite peripheral](https://zipcpu.com/formal/2018/12/28/axilite.html).
