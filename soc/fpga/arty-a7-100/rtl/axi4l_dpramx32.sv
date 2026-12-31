@@ -36,7 +36,7 @@ module axi4l_dpramx32
    // RAM
    // --------------------------------------------------------------------------
 
-   (* ram_style = "block" *) data_t mem[size>>2];
+   (* ram_style = "block", ram_decomp = "power" *) data_t mem[size>>2];
 
 `ifndef FORMAL
    initial
