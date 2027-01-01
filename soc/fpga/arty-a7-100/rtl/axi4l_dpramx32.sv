@@ -35,13 +35,23 @@ module axi4l_dpramx32
    // --------------------------------------------------------------------------
    // RAM
    // --------------------------------------------------------------------------
+   logic       ce;
+   logic [3:0] we;
 
-   (* ram_style = "block", ram_decomp = "power" *) data_t mem[size>>2];
+   assign
+     ce = write_enable || read_enable,
+     we = {4{write_enable}} & wstrb;
 
-`ifndef FORMAL
-   initial
-     $readmemh("dpramx32.vmem", mem);
-`endif
+   dpramx32
+     #(.size (size))
+   dpram
+     (.clk   (axi.aclk),
+      .waddr (waddr[ram_aw+1:2]),
+      .raddr (raddr[ram_aw+1:2]),
+      .ce,
+      .we,
+      .d     (wdata),
+      .q     (axi.rdata));
 
    // --------------------------------------------------------------------------
    // Write channels
@@ -101,15 +111,6 @@ module axi4l_dpramx32
         wdata = axi.wdata;
      end
 
-
-   always_ff @(posedge axi.aclk)
-     if (write_enable) begin
-        if (wstrb[0]) mem[waddr[ram_aw+1:2]][7:0]   <= wdata[7:0];
-        if (wstrb[1]) mem[waddr[ram_aw+1:2]][15:8]  <= wdata[15:8];
-        if (wstrb[2]) mem[waddr[ram_aw+1:2]][23:16] <= wdata[23:16];
-        if (wstrb[3]) mem[waddr[ram_aw+1:2]][31:24] <= wdata[31:24];
-     end
-
    always_ff @(posedge axi.aclk or negedge axi.aresetn)
      if (!axi.aresetn)
        axi.bvalid <= 1'b0;
@@ -148,10 +149,6 @@ module axi4l_dpramx32
        raddr = pre_raddr;
      else
        raddr = axi.araddr;
-
-   always_ff @(posedge axi.aclk)
-     if (read_enable)
-       axi.rdata <= mem[raddr[ram_aw+1:2]];
 
    assign axi.rresp = OKAY;
 

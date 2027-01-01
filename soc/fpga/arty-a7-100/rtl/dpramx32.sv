@@ -11,10 +11,14 @@ module dpramx32
     input  logic [31:0]           d,     // data input
     output logic [31:0]           q);    // data output
 
-   (* ram_style = "block" *) logic [31:0] mem[size >> 2];
+   (* ram_style = "block", ram_decomp = "power" *) logic [31:0] mem[size >> 2];
 
+`ifndef SYNTHESIS
+ `ifndef FORMAL
    initial
      $readmemh("dpramx32.vmem", mem);
+ `endif
+`endif
 
    always @(posedge clk)
      if (ce)
