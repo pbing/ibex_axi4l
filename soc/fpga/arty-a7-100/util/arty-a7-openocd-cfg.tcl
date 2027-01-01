@@ -10,8 +10,6 @@ ftdi vid_pid 0x0403 0x6010
 ftdi channel 0
 ftdi layout_init 0x0088 0x008b
 
-reset_config none
-
 # Configure JTAG chain and the target processor
 set _CHIPNAME riscv
 
@@ -29,7 +27,7 @@ riscv set_ir idcode 0x09
 riscv set_ir dtmcs 0x22
 riscv set_ir dmi 0x23
 
-adapter speed 10000
+adapter speed 4000
 
 riscv set_mem_access sysbus
 gdb_report_data_abort enable
