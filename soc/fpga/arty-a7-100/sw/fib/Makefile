@@ -5,7 +5,7 @@
 # Generate a baremetal application
 
 PROGRAM ?= fib
-PROGRAM_CFLAGS = -Wall -g -Os
+PROGRAM_CFLAGS = -Wall -g -Os -ggdb
 #PROGRAM_CFLAGS = -Wall -g -O0
 ARCH = rv32imc_zicsr
 #ARCH = rv32im_zicsr # to disable compressed instructions
@@ -24,7 +24,7 @@ CFLAGS ?= -march=$(ARCH) -mabi=ilp32 -static -mcmodel=medany \
 OBJS := ${SRCS:.c=.o} ${CRT:.S=.o}
 DEPS = $(OBJS:%.o=%.d)
 
-OUTFILES = $(PROGRAM).elf $(PROGRAM).vmem $(PROGRAM).bin $(PROGRAM).dis
+OUTFILES = $(PROGRAM).elf $(PROGRAM).vmem $(PROGRAM).dis
 
 HEX2VMEM = ../../../../../scripts/hex2vmem.pl
 
@@ -51,8 +51,8 @@ $(PROGRAM).elf: $(OBJS) $(LINKER_SCRIPT)
 %.hex: %.elf
 	$(OBJCOPY) -O verilog --interleave-width=4 --interleave=4 --byte=0 $< $@
 
-%.bin: %.elf
-	$(OBJCOPY) -O binary $< $@
+# %.bin: %.elf
+# 	$(OBJCOPY) -O binary $< $@
 
 %.o: %.c
 	$(CC) $(CFLAGS) -MMD -c $(INCS) -o $@ $<
