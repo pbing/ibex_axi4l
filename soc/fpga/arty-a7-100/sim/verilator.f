@@ -82,7 +82,7 @@
 ../../../../rtl/axi4l_ibex_top.sv
 
 ../../../../soc/fpga/arty-a7-100/lib/verilog/BSCANE2.sv
-../../../../soc/fpga/arty-a7-100/lib/verilog/clkgen_50mhz.sv
+../../../../soc/fpga/arty-a7-100/lib/verilog/clkgen_25mhz.sv
 ../../../../soc/fpga/arty-a7-100/rtl/axi4l_dpramx32.sv
 ../../../../soc/fpga/arty-a7-100/rtl/axi4l_gpio.sv
 ../../../../soc/fpga/arty-a7-100/rtl/axi4l_interconnect.sv

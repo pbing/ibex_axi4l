@@ -42,9 +42,9 @@ module tb;
       sw        = 4'b0001;
       btn       = 4'b0000;
 
-      #50ns;
+      #100ns;
       ck_rst_n = 1'b0;
-      #250ns;
+      #500ns;
       ck_rst_n = 1'b1;
    end
 
