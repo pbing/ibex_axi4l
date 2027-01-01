@@ -4,3 +4,4 @@ ibex_soc.*/
 vivado*.jou
 vivado*.log
 vivado*.str
+vivado*.json
