@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-constexpr unsigned long long CLK_FIXED_FREQ_HZ = 50000000ULL;
+constexpr unsigned long long CLK_FIXED_FREQ_HZ = 25000000ULL;
 constexpr unsigned int TICK_TIME = 10;    // 10 ms
 constexpr unsigned int BLINK_TIME = 1000; // 1000 ms
 
