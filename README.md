@@ -30,14 +30,14 @@ gtkwave dump.fst
 ### Via BSCANE2
 Start `openocd`
 ```shell
-arty-a7-100/util% openocd -f arty-a7-openocd-cfg.tcl 
+soc/fpga/arty-a7-100/util
+arty-a7-100/util% openocd -f arty-a7-openocd-cfg.tcl
 Open On-Chip Debugger 0.12.0
 Licensed under GNU GPL v2
 For bug reports, read
 	http://openocd.org/doc/doxygen/bugs.html
 force hard breakpoints
-Info : ftdi: if you experience problems at higher adapter clocks, try the command "ftdi tdo_sample_edge falling"
-Info : clock speed 10000 kHz
+Info : clock speed 4000 kHz
 Info : JTAG tap: riscv.cpu tap/device found: 0x13631093 (mfg: 0x049 (Xilinx), part: 0x3631, ver: 0x1)
 Info : datacount=2 progbufsize=8
 Info : Examined RISC-V core; found 1 harts
@@ -50,17 +50,17 @@ Info : Listening on port 4444 for telnet connections
 
 ## Debugging with GDB
 ```shell
-sw/led% riscv32-unknown-elf-gdb -ex "target extended-remote localhost:3333" <executable-file>
-GNU gdb (crosstool-NG 1.26.0_rc1) 13.2
-Copyright (C) 2023 Free Software Foundation, Inc.
+sw/led% riscv64-unknown-elf-gdb -ex "target extended-remote localhost:3333" <executable-file>
+GNU gdb (GDB) 17.2
+Copyright (C) 2025 Free Software Foundation, Inc.
 License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
 This is free software: you are free to change and redistribute it.
 There is NO WARRANTY, to the extent permitted by law.
 Type "show copying" and "show warranty" for details.
-This GDB was configured as "--host=x86_64-build_pc-linux-gnu --target=riscv32-unknown-elf".
+This GDB was configured as "--host=x86_64-pc-linux-gnu --target=riscv64-unknown-elf".
 Type "show configuration" for configuration details.
 For bug reporting instructions, please see:
-<toolchains@lowrisc.org>.
+<https://www.gnu.org/software/gdb/bugs/>.
 Find the GDB manual and other documentation resources online at:
     <http://www.gnu.org/software/gdb/documentation/>.
 
