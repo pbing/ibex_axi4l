@@ -13,11 +13,11 @@ module axi4l_timer
    );
    import axi4l_pkg::*;
 
-   enum [11:2] {MTIME     = 10'h000,
-                MTIMEH    = 10'h001,
-                MTIMECMP  = 10'h002,
-                MTIMECMPH = 10'h003
-                } timer_addr_e;
+   enum logic [11:2] {MTIME     = 10'h000,
+                      MTIMEH    = 10'h001,
+                      MTIMECMP  = 10'h002,
+                      MTIMECMPH = 10'h003
+                     } timer_addr_e;
 
    logic [63:0] mtime;
    logic [63:0] mtimecmp;
