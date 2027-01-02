@@ -35,12 +35,9 @@ module axi4l_dpramx32
    // --------------------------------------------------------------------------
    // RAM
    // --------------------------------------------------------------------------
-   logic       ce;
    logic [3:0] we;
 
-   assign
-     ce = write_enable || read_enable,
-     we = {4{write_enable}} & wstrb;
+   assign we = {4{write_enable}} & wstrb;
 
    dpramx32
      #(.size (size))
@@ -48,8 +45,8 @@ module axi4l_dpramx32
      (.clk   (axi.aclk),
       .waddr (waddr[ram_aw+1:2]),
       .raddr (raddr[ram_aw+1:2]),
-      .ce,
       .we,
+      .re    (read_enable),
       .d     (wdata),
       .q     (axi.rdata));
 
